@@ -5,16 +5,25 @@ from urllib.parse import urlparse
 
 MAIN_API = "https://rootx-osint.in/?type=tg_num&key=seed_bhai&query={q}"
 
-FILTER_KEYS = {"request left", "request total", "simpleguy444", "credits", "expiry"}
+FILTER_KEYS = {
+    "request left",
+    "request total",
+    "simpleguy444",
+    "credits",
+    "expiry",
+    "developer"
+}
+
 
 def filter_response(data):
     if isinstance(data, dict):
-        filtered = {
-            k: v for k, v in data.items()
-            if k.lower() not in FILTER_KEYS
-        }
+        filtered = {}
 
-        # Username force set
+        for k, v in data.items():
+            if k.lower() not in FILTER_KEYS:
+                filtered[k] = v
+
+        # Force username
         filtered["username"] = "@Pankajccc"
         return filtered
 
@@ -43,7 +52,6 @@ class handler(BaseHTTPRequestHandler):
                 body = json.dumps({"error": str(e)}).encode()
                 self.send_response(500)
                 self.send_header("Content-Type", "application/json")
-
         else:
             body = json.dumps({
                 "status": "RootX Proxy",
